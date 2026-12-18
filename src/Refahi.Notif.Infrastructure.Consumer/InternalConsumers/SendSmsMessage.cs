@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -80,7 +80,7 @@ namespace Refahi.Notif.Infrastructure.Consumer.InternalConsumers
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError($"Error In Set Sms Status : {ex.Message}");
+                    _logger.LogError("SMS provider call failed. MessageId={MessageId} ErrorType={ErrorType}", context.Message.MessageId, ex.GetType().Name);
                     throw;
                 }
                 finally
@@ -100,13 +100,13 @@ namespace Refahi.Notif.Infrastructure.Consumer.InternalConsumers
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogError($"Error In Set Sms Status : {ex.Message}");
+                        _logger.LogError("Could not save SMS status. MessageId={MessageId} ErrorType={ErrorType}", context.Message.MessageId, ex.GetType().Name);
                     }
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError("Error In Consume SendSmsMessageConsumer: {Message},Error:{Error}", context.Message.Serilize(), ex.GetFullError());
+                _logger.LogError("Could not send SMS. MessageId={MessageId} ErrorType={ErrorType}", context.Message.MessageId, ex.GetType().Name);
 
                 throw;
             }

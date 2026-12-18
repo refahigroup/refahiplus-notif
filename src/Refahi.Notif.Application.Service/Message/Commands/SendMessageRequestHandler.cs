@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.Extensions.Logging;
 using Refahi.Notif.Application.Contract.Dtos.Message.Commands;
 using Refahi.Notif.Application.Service.Message.Common;
@@ -48,7 +48,7 @@ namespace Refahi.Notif.Application.Service.Message.Commands
             var isExist = await _unitOfWork.MessageRepository.IsExistAsync(x => x.Id == request.Id);
             if (isExist)
             {
-                _logger.LogTrace($"Message Is Exist : {request.Serilize()}");
+                _logger.LogTrace("Message already exists. MessageId={MessageId}", request.Id);
 
                 return null;//to be idempotent
             }

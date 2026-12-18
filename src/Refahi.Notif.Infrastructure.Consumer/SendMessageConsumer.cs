@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -25,21 +25,19 @@ namespace Refahi.Notif.Infrastructure.Consumer
         }
         public async Task Consume(ConsumeContext<SendMessage> context)
         {
-            var json = context.Message.Serilize();
-
             try
             {
                 var message = _mapper.Map<SendMessageRequest>(context.Message);
-                _logger.LogTrace($"Start Consume SendMesage : {json}");
+                _logger.LogTrace("Processing message. MessageId={MessageId}", context.Message.Id);
 
                 if (Validate(message))
                     await _mediator.Send(message);
-                _logger.LogTrace($"End Consume SendMesage : {json}");
+                _logger.LogTrace("Finished processing message. MessageId={MessageId}", context.Message.Id);
             }
             catch (Exception ex)
 
             {
-                _logger.LogError("Error In Consume SendMessageRequest: {Message},Error:{Error}", json, ex.Message);
+                _logger.LogError("Could not process message. MessageId={MessageId} ErrorType={ErrorType}", context.Message.Id, ex.GetType().Name);
 
                 throw;
             }
@@ -49,7 +47,7 @@ namespace Refahi.Notif.Infrastructure.Consumer
         {
             var validateResult = _validator.Validate(message);
             if (!validateResult.IsValid)
-                _logger.LogError("Received Command Not Valid: {Text}", validateResult.JoinErrorsToString());
+                _logger.LogError("Invalid message. MessageId={MessageId}", message.Id);
 
             return validateResult.IsValid;
         }
